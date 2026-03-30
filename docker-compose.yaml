@@ -1,0 +1,151 @@
+services : 
+
+  frontend: 
+      build : ./frontend
+      container_name: sql-frontend
+      ports : 
+       - "3002:3002"
+      environment: 
+         - CHOKIDAR_USEPOLLING=true
+         - PORT=3002
+         - REACT_APP_API_URL=http://localhost:5003
+      depends_on: 
+       - backend
+      command: ["npm" , "start"]
+      volumes : 
+          - ./frontend:/app 
+          - /app/node_modules
+
+  backend: 
+     build : ./backend
+     container_name : sql-backend
+     ports :
+        - "5003:5003"
+     depends_on :
+     - sqlserver
+     - postgres
+     - mysql
+     - mariadb
+     - mongo
+     environment:
+          DB_SQLSERVER_USER: "sa"
+          DB_SQLSERVER_PASSWORD: "StrongPass_123"
+          DB_SQLSERVER_HOST: "sqlserver"
+          DB_SQLSERVER_NAME: "master"
+
+          DB_POSTGRES_USER: "student"
+          DB_POSTGRES_PASSWORD: "studentpass"
+          DB_POSTGRES_HOST: "postgres"
+          DB_POSTGRES_NAME: "university"
+
+          DB_MYSQL_USER: "student"
+          DB_MYSQL_PASSWORD: "studentpass"
+          DB_MYSQL_HOST: "mysql"
+          DB_MYSQL_NAME: "university"
+
+          DB_MARIADB_USER: "student"
+          DB_MARIADB_PASSWORD: "studentpass"
+          DB_MARIADB_HOST: "mariadb"
+          DB_MARIADB_NAME: "university"
+
+          DB_MONGO_HOST: "mongo"
+          DB_MONGO_PORT: "27017"
+          DB_MONGO_USER: "admin"          # ✅ add this
+          DB_MONGO_PASSWORD: "adminpass"  # ✅ add this 
+     volumes:
+      - ./backend:/app
+      - /app/node_modules
+
+
+
+
+  postgres: 
+     image : postgres:15
+     container_name: relational_postgres
+     restart: unless-stopped
+     environment: 
+        POSTGRES_USER: student
+        POSTGRES_PASSWORD: studentpass
+        POSTGRES_DB : university
+
+     ports: 
+        - "5433:5432"
+     volumes:
+        - relational_postgres_data:/var/lib/postgresql/data 
+        - ./postgres/init:/docker-entrypoint-initdb.d
+  mariadb:             
+     image: mariadb:11
+     container_name: relational_mariadb
+     restart: unless-stopped
+     environment: 
+        MARIADB_ROOT_PASSWORD: rootpass
+        MARIADB_DATABASE: university
+        MARIADB_USER: student
+        MARIADB_PASSWORD: studentpass
+     ports: 
+       - "3308:3306"
+     volumes :
+        - relational_mariadb_data:/var/lib/mysql
+        - ./mariadb/init:/docker-entrypoint-initdb.d
+  mysql:
+     image : mysql:9
+     container_name: relational_mysql
+     restart: unless-stopped
+     environment: 
+        MYSQL_ROOT_PASSWORD: rootpass
+        MYSQL_DATABASE: university
+        MYSQL_USER: student
+        MYSQL_PASSWORD : studentpass
+     ports: 
+       - "3307:3306"
+     volumes: 
+        - relational_mysql_data:/var/lib/mysql
+        - ./mysql/init:/docker-entrypoint-initdb.d
+
+  sqlserver: 
+     image: mcr.microsoft.com/mssql/server:2022-latest
+     container_name: relational_sqlserver
+     restart: unless-stopped
+     environment: 
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: "StrongPass_123"
+          MSSQL_PID: "Developer"
+     ports:
+        - "1434:1433"
+     volumes : 
+       - relational_sqlserver_data:/var/opt/mssql
+  redis: 
+      image: redis:8
+      container_name: keyvalue_redis
+      restart: unless-stopped
+      ports : 
+         - "6379:6379"
+      volumes: 
+          - keyvalue_redis_data:/data
+  mongo:    
+      image: mongo:8
+      container_name: document_mongo
+      restart: unless-stopped
+      environment: 
+           MONGO_INITDB_ROOT_USERNAME: admin
+           MONGO_INITDB_ROOT_PASSWORD: adminpass
+
+      ports : 
+         - "27018:27017"
+      volumes:
+         - document_mongo_data:/data/db 
+         - ./mongo/init:/docker-entrypoint-initdb.d
+volumes: 
+   relational_postgres_data:
+   relational_mysql_data:
+   relational_mariadb_data:
+   relational_sqlserver_data:
+   document_mongo_data:
+   keyvalue_redis_data:
+   graph_neo4j_data:
+
+
+
+    
+
+
